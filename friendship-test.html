@@ -1,0 +1,72 @@
+<title>Official friendship test</title>
+<meta name="claude:search" content="A joke friendship quiz. Answer three questions while the unwanted button dodges your pointer, watch a fake analysis, then see the prank reveal. Bright pink exam-style card, also known as a runaway button prank.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:wght@400;700&display=swap">
+<style>
+/* one exam card, centred; the runaway button moves inside its own arena */
+:root{--bg:#ffd6e8;--card:#fffdf5;--fg:#2a1038;--accent:#5b2bd9;--on:#ffffff;--soft:#efe6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d0b2b;--card:#2c1440;--fg:#ffeaf4;--accent:#ff7ab8;--on:#2a1038;--soft:#40205a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d0b2b;--card:#2c1440;--fg:#ffeaf4;--accent:#ff7ab8;--on:#2a1038;--soft:#40205a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:17px/1.5 "DM Sans",system-ui,sans-serif}
+main{max-width:30rem;margin:0 auto;padding-block:2rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{background:var(--card);border:3px solid var(--fg);border-radius:18px;padding:1.5rem;box-shadow:8px 8px 0 var(--fg);text-align:center}
+.step{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;margin:0}
+h1{font:400 2rem/1.15 "Bagel Fat One",system-ui,sans-serif;margin:.6rem 0 1rem;text-wrap:balance}
+.arena{position:relative;height:15rem;overflow:hidden}
+button{font:700 1rem "DM Sans",system-ui,sans-serif;border:3px solid var(--fg);border-radius:999px;padding:.7rem 1.3rem;cursor:pointer;background:var(--soft);color:var(--fg);white-space:nowrap}
+button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.yes{background:var(--accent);color:var(--on)}
+.arena button{position:absolute;transition:left .15s,top .15s,transform .2s}
+progress{width:100%;height:1.2rem;accent-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.arena button{transition:none}}
+</style>
+<main><div class="card" id="card" aria-live="polite"></div></main>
+<script>
+const card=document.getElementById('card');
+const qs=[
+ {q:"Is Gaba your favourite friend?",y:"Obviously",n:"No"},
+ {q:"Will you buy me a Diet Coke?",y:"Yes, buy me Diet Coke",n:"I'm broke"},
+ {q:"Is Gaba funnier than you?",y:"Way funnier",n:"Never"}
+];
+const taunts=["Nope","Too slow","Try again","Not today","Almost!","Really?"];
+let i=0;
+function ask(){
+  const q=qs[i];
+  card.innerHTML=`<p class="step">Question ${i+1} of ${qs.length}</p><h1>${q.q}</h1><div class="arena" id="arena"><button class="yes" id="yes"></button><button id="no"></button></div>`;
+  const a=document.getElementById('arena'),y=document.getElementById('yes'),n=document.getElementById('no');
+  y.textContent=q.y;n.textContent=q.n;
+  const place=(b,x,t)=>{b.style.left=x+'px';b.style.top=t+'px'};
+  place(y,Math.max(0,a.clientWidth*.28-y.offsetWidth/2),90);
+  place(n,Math.min(a.clientWidth-n.offsetWidth,a.clientWidth*.75-n.offsetWidth/2),90);
+  let tries=0;
+  const dodge=e=>{
+    e.preventDefault();
+    n.textContent=taunts[tries%taunts.length];tries++;
+    const mx=a.clientWidth-n.offsetWidth,my=a.clientHeight-n.offsetHeight;
+    const ox=n.offsetLeft,oy=n.offsetTop;let x,t,k=0;
+    do{x=Math.random()*mx;t=Math.random()*my;k++}while(Math.hypot(x-ox,t-oy)<90&&k<30);
+    place(n,x,t);
+    y.style.transform=`scale(${Math.min(1+tries*.07,1.5)})`;
+  };
+  n.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')dodge(e)});
+  n.addEventListener('pointerdown',dodge);
+  n.addEventListener('click',e=>{if(e.detail===0)dodge(e)});
+  y.addEventListener('click',()=>{i++;i<qs.length?ask():analyse()});
+}
+function analyse(){
+  card.innerHTML=`<p class="step">Please wait</p><h1 id="msg">Checking your answers</h1><progress id="bar" max="100" value="0"></progress>`;
+  const bar=document.getElementById('bar'),msg=document.getElementById('msg');
+  let v=0;
+  const t=setInterval(()=>{
+    v+=v<99?3:0.05;bar.value=Math.min(v,100);
+    if(v>40&&v<99)msg.textContent="Measuring loyalty";
+    if(v>=99)msg.textContent="99%... almost there";
+    if(v>=100){clearInterval(t);reveal()}
+  },120);
+}
+function reveal(){
+  card.innerHTML=`<p class="step">Final result</p><h1>You got pranked! 😜</h1><p>There was never a test. You just promised Gaba a Diet Coke and agreed Gaba is funnier. Buy me Diet Coke. No take-backs.</p><button class="yes" id="again">Play again</button>`;
+  document.getElementById('again').addEventListener('click',()=>{i=0;ask()});
+}
+ask();
+</script>
